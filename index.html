@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Momentum</title>
+<style>
+:root {
+  --bg: #f6f4ef; --card: #fffefb; --ink: #1d1b18; --muted: #6b665d; --line: #e4dfd4;
+  --accent: #c2410c; --accent-ink: #fff; --soft: #fdeee5; --good: #2f7d4f; --good-soft: #e3f1e8; --miss: #b4532a;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141311; --card: #1d1c19; --ink: #ece8e1; --muted: #a19b90; --line: #34312b;
+    --accent: #fb8a4c; --accent-ink: #1a0d05; --soft: #3a2418; --good: #6cc58f; --good-soft: #1d3326; --miss: #e08a63;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+h1, h2, h3 { margin: 0 0 .4em; line-height: 1.25; }
+h1 { font-size: 1.15rem; } h2 { font-size: 1.05rem; } h3 { font-size: 1.15rem; }
+p { margin: 0 0 .7em; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 1rem 1rem 4rem; }
+.muted { color: var(--muted); } .small { font-size: .85rem; }
+.eyebrow { font-size: .72rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin-bottom: .35rem; }
+header { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: baseline; justify-content: space-between; margin-bottom: 1rem; }
+header .brand { font-weight: 700; } header .brand span { color: var(--accent); }
+.focusline { flex: 1 1 320px; }
+.grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-bottom: 1rem; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1.1rem; min-width: 0; }
+.card.hl { border-color: var(--accent); }
+.section-title { margin: 1.6rem 0 .6rem; font-size: .8rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { padding: .45rem .8rem; border: 1px solid var(--line); border-radius: 8px; background: var(--card); cursor: pointer; }
+button:hover { border-color: var(--muted); }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+button.link { border: 0; padding: 0; background: none; color: var(--accent); text-decoration: underline; }
+input, select, textarea { width: 100%; padding: .45rem .6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+textarea { resize: vertical; min-height: 3.2rem; }
+label { display: grid; gap: .25rem; font-size: .85rem; color: var(--muted); margin-bottom: .6rem; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+details > summary { cursor: pointer; color: var(--accent); }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .82rem; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: .7rem; }
+.plan { display: grid; gap: .6rem; }
+.plan .item { display: grid; grid-template-columns: auto 1fr; gap: .3rem .5rem; align-items: start; }
+.plan .item input[type=checkbox] { width: 1.1rem; height: 1.1rem; margin-top: .55rem; }
+.plan .item .fields { display: grid; gap: .3rem; }
+.plan .done input[type=text] { text-decoration: line-through; color: var(--muted); }
+.hint { font-size: .88rem; color: var(--muted); border-left: 3px solid var(--line); padding-left: .6rem; }
+.fde { display: inline-block; font-size: .78rem; background: var(--soft); color: var(--accent); border-radius: 6px; padding: .15rem .45rem; margin-bottom: .6rem; }
+.done-box { background: var(--good-soft); border-radius: 8px; padding: .6rem .8rem; }
+.qa { font-size: 1.05rem; font-weight: 600; margin-bottom: .6rem; }
+.answer { border-top: 1px dashed var(--line); padding-top: .6rem; margin-bottom: .7rem; white-space: pre-wrap; }
+.progress { width: 100%; border-collapse: separate; border-spacing: 4px; }
+.progress th { font-size: .75rem; font-weight: 600; color: var(--muted); text-align: left; }
+.progress td.cell { padding: 0; width: 15%; }
+.progress td.cell button { width: 100%; height: 2rem; border-radius: 6px; font-size: .75rem; padding: 0; color: var(--muted); }
+.progress td.cell.is-done button { background: var(--good); border-color: var(--good); color: var(--accent-ink); }
+.progress td.cell.is-missed button { border-color: var(--miss); border-style: dashed; color: var(--miss); }
+.progress td.cell.is-today button { border: 2px solid var(--accent); color: var(--accent); font-weight: 700; }
+.progress .wk { font-size: .82rem; white-space: nowrap; padding-right: .4rem; }
+.progress .wk span { color: var(--muted); }
+@media (max-width: 600px) { .progress .wk span { display: none; } }
+.legend { display: flex; flex-wrap: wrap; gap: .3rem 1rem; font-size: .8rem; color: var(--muted); margin-top: .5rem; }
+.skills { display: grid; gap: .55rem; }
+.skill { display: grid; grid-template-columns: minmax(0, 1fr) 4.2rem 4.2rem; gap: .4rem; align-items: center; font-size: .9rem; }
+.skill select { padding: .25rem .3rem; }
+.bars { grid-column: 1 / -1; display: grid; gap: 2px; }
+.bar { height: 5px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--muted); }
+.bar.now i { background: var(--accent); }
+.log { list-style: none; padding: 0; margin: .8rem 0 0; display: grid; gap: .6rem; }
+.log li { border-top: 1px solid var(--line); padding-top: .6rem; font-size: .9rem; }
+.log .tag { font-size: .75rem; font-weight: 600; color: var(--accent); }
+.stat { font-size: 2rem; font-weight: 700; color: var(--accent); line-height: 1; }
+.toast { position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: .5rem .9rem; border-radius: 8px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><span>→</span> momentum</div>
+    <div class="focusline" id="focusline"></div>
+    <details id="settings">
+      <summary>Settings & data</summary>
+      <div class="card" style="margin-top:.5rem;max-width:360px">
+        <label>First Monday of this focus <input type="date" id="startDate"></label>
+        <div class="row">
+          <button data-act="export">Export backup</button>
+          <button data-act="import">Import backup</button>
+          <input type="file" id="importFile" accept="application/json" hidden>
+        </div>
+        <p class="small muted" style="margin-top:.6rem">Everything is stored in this browser only. Export a backup now and then.</p>
+      </div>
+    </details>
+  </header>
+
+  <div class="section-title">Today</div>
+  <div class="grid">
+    <section class="card">
+      <div class="eyebrow" id="planDate"></div>
+      <h2>Your workday, thought through by you</h2>
+      <p class="small muted">Your top three tasks, each with your own first approach, written before any agent sees it.</p>
+      <div class="plan" id="plan"></div>
+    </section>
+    <section class="card hl" id="focus"></section>
+    <section class="card" id="recall"></section>
+  </div>
+
+  <div class="section-title">Focus progress</div>
+  <section class="card" id="progress"></section>
+
+  <div class="grid" style="margin-top:1rem">
+    <div>
+      <div class="section-title">Think first</div>
+      <section class="card" id="thinkfirst"></section>
+    </div>
+    <div>
+      <div class="section-title">Where you stand</div>
+      <section class="card" id="skills"></section>
+    </div>
+  </div>
+
+  <div class="section-title">Weekly reflection</div>
+  <section class="card" id="reflection"></section>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ---------- content ---------- */
+const FOCUS = 'Production-grade agentic software, learned on your CrossFit app';
+const APP = 'my CrossFit training app. It is live and uses Claude to generate training plans. I vibe-coded it (the ideas were mine, the code was written by AI), and I am now learning to understand and improve it myself';
+const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const STEPS = ['Design', 'Interview', 'Build', 'Build', 'Compare'];
+const WEEKS = [
+  { title: 'Understand what you shipped', fde: 'Getting to grips with a codebase you didn’t write',
+    design: 'From memory, draw your training app’s architecture: its parts, where Claude is called, what data is stored where, and how a workout plan is produced end to end.',
+    build: 'Read the code with Claude as a guide. Correct your drawing and answer every question mark from the code itself, not from Claude’s summary of it.' },
+  { title: 'Evals and model options', fde: 'Defining what success means with a customer',
+    design: 'Write down what makes a training plan good for you, as 5–8 criteria you could check (progression, recovery, variety, injury safety…), and 5 test scenarios: back after a week off, sore shoulder, competition in two weeks.',
+    build: 'Turn your scenarios and criteria into a small eval you can rerun. Run it on the current setup, then on a different Claude model and on one alternative (another provider or an open-weight model). Note quality, cost and speed for each.' },
+  { title: 'Observability', fde: 'Debugging behaviour in a system you can’t step through',
+    design: 'Design what you would record for every plan the app generates: input, prompt version, model, output, tokens, cost, time, errors. Then sketch how you would answer: “why did it program heavy squats two days in a row?”',
+    build: 'Add tracing to plan generation and use it to answer one real question about your own plans.' },
+  { title: 'Context and memory', fde: 'Writing a design doc someone else can review',
+    design: 'Design what the app needs to know about you and how it reaches the prompt: training history, personal records, fatigue, goals. Decide what is kept in full, what is summarised and what is dropped.',
+    build: 'Rebuild how the context is assembled to match your design, and check the effect with your week 2 eval.' },
+  { title: 'Safety', fde: 'Explaining risk to someone who isn’t an engineer',
+    design: 'List what can go wrong in a training app: reported pain or injury, unrealistic loads, malformed output, strange input. For each one: how the app notices, and what it should do.',
+    build: 'Add the checks and responses you designed, and add the dangerous cases to your eval.' },
+  { title: 'Reliability and deployment', fde: 'Running a short incident review',
+    design: 'Design how the app runs on Google Cloud: which services, where secrets live, what happens when the Claude API is slow or down, and what a month costs.',
+    build: 'Deploy it that way (or move one part of it), then break one thing on purpose, for example make the Claude call time out, and watch what happens.' },
+];
+const SKILLS = [
+  'Reading code you didn’t write', 'System design', 'Networking', 'Google Cloud',
+  'Evals for LLM apps', 'Model options and trade-offs', 'Observability', 'Context and memory design',
+  'Safety for LLM apps', 'Reliability and cost', 'FDE: discovery and scoping', 'Explaining to non-engineers',
+];
+
+function interviewPrompt(w) {
+  const baseline = w === 0 ? `\n\nBefore the interview, assess where I stand: ask me one or two short questions for each area below, then rate me 1–5 on each with one sentence of reasoning.\n${SKILLS.map(s => '- ' + s).join('\n')}` : '';
+  return `You are my tutor. I'm a software engineer rebuilding my own engineering judgement, so do not give me answers and do not write code.
+
+My project is ${APP}.
+This week's topic: ${WEEKS[w].title}.
+
+Today I designed this on paper:
+[describe or paste your design here]${baseline}
+
+Interview me like a senior engineer in a design interview. Ask one question at a time and wait for my answer. Go after the weakest part of my design and the things I marked as unsure. After about 8 questions, give me feedback like a tutor: what was solid, where the gaps are, and one thing to read or try next.`;
+}
+function buildPrompt(w) {
+  return `I'm working on ${APP}.
+This week's topic: ${WEEKS[w].title}.
+Task: ${WEEKS[w].build}
+
+Here is my own design from Monday:
+[paste or describe it]
+
+Before writing any code, tell me where your approach would differ from my design and why, and let me decide. Explain each change as you make it, so that I could make the next one myself.`;
+}
+function comparePrompt(w) {
+  return `This week I worked on "${WEEKS[w].title}" in ${APP}.
+
+On Monday I designed this on paper:
+[my design]
+
+This is what we actually built:
+[what was built]
+
+Ask me 3 questions that make me explain the differences in my own words. Then help me turn what I learned into 3–5 recall questions with short answers I can test myself on later.`;
+}
+function stepInfo(w, s) {
+  const W = WEEKS[w];
+  if (s === 0) return { text: W.design, hint: 'No AI. Paper, 25 minutes. Mark everything you’re unsure of with a question mark.' };
+  if (s === 1) return { text: 'Explain Monday’s design to Claude, out loud or typed, and let it interview you.' + (w === 0 ? ' This session also sets your baseline: copy its ratings into Where you stand.' : ''),
+    hint: 'Answer from your head. When you don’t know, say so: that is the useful part.', prompt: interviewPrompt(w) };
+  if (s === 2 || s === 3) return { text: W.build, hint: s === 2 ? 'Day one of two. Stop after 25 minutes, even mid-way.' : 'Finish what you started yesterday, or cut scope so it is done today.', prompt: buildPrompt(w) };
+  return { text: 'Put Monday’s paper next to what you built. What did you get wrong, what did you miss, what surprised you?',
+    hint: 'Then add 3–5 recall questions and log the comparison under Think first.', prompt: comparePrompt(w) };
+}
+
+/* ---------- dates ---------- */
+const pad = n => String(n).padStart(2, '0');
+const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parseKey = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d, 12); };
+const today = () => keyOf(new Date());
+const addDays = (k, n) => { const d = parseKey(k); d.setDate(d.getDate() + n); return keyOf(d); };
+const diffDays = (a, b) => Math.round((parseKey(b) - parseKey(a)) / 864e5);
+const mondayOf = k => addDays(k, -((parseKey(k).getDay() + 6) % 7));
+const nice = k => parseKey(k).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+
+/* ---------- state ---------- */
+const KEY = 'momentum:dashboard:v1';
+const fresh = () => ({ v: 1, start: null, steps: {}, plans: {}, cards: [], log: [], skills: {}, reflections: {} });
+let S;
+try { S = { ...fresh(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { S = fresh(); }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast('Could not save: browser storage is unavailable.'); } }
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2200); }
+
+function position(k = today()) {
+  if (!S.start) return null;
+  const d = diffDays(S.start, k);
+  return { d, week: Math.floor(d / 7), day: ((d % 7) + 7) % 7 };
+}
+const stepDate = (w, s) => addDays(S.start, w * 7 + s);
+const stepDone = (w, s) => S.steps[`${w}-${s}`];
+
+let viewing = null;   // a step picked from the grid or the catch-up list
+let revealed = false; // recall answer shown
+
+/* ---------- header ---------- */
+function renderHeader() {
+  const p = position();
+  let line = `<span class="muted">Focus:</span> ${esc(FOCUS)}`;
+  if (p && p.week >= 0 && p.week < 6) line += ` · <strong>Week ${p.week + 1} of 6: ${esc(WEEKS[p.week].title)}</strong>`;
+  $('#focusline').innerHTML = line;
+  $('#startDate').value = S.start || '';
+}
+
+/* ---------- today: work plan ---------- */
+function renderPlan() {
+  const k = today();
+  $('#planDate').textContent = nice(k);
+  const items = S.plans[k] || [];
+  $('#plan').innerHTML = [0, 1, 2].map(i => {
+    const it = items[i] || { t: '', a: '', done: false };
+    return `<div class="item ${it.done ? 'done' : ''}">
+      <input type="checkbox" data-plan="${i}" data-field="done" ${it.done ? 'checked' : ''} aria-label="Task ${i + 1} done">
+      <div class="fields">
+        <input type="text" data-plan="${i}" data-field="t" value="${esc(it.t)}" placeholder="Task ${i + 1}">
+        <input type="text" data-plan="${i}" data-field="a" value="${esc(it.a)}" placeholder="My own first approach, in one line">
+      </div></div>`;
+  }).join('');
+}
+function setPlan(i, field, value) {
+  const k = today();
+  const items = S.plans[k] || [0, 1, 2].map(() => ({ t: '', a: '', done: false }));
+  items[i] = { ...{ t: '', a: '', done: false }, ...items[i], [field]: value };
+  S.plans[k] = items;
+  save();
+}
+
+/* ---------- today: focus step ---------- */
+function missedSteps(p) {
+  if (!p || p.week < 0 || p.week >= 6) return [];
+  const upTo = p.day > 4 ? 5 : p.day;
+  return [...Array(upTo).keys()].filter(s => !stepDone(p.week, s)).map(s => ({ w: p.week, s }));
+}
+function renderFocus() {
+  const el = $('#focus');
+  const p = position();
+  if (!p) {
+    el.innerHTML = `<div class="eyebrow">Focus step</div><h2>Start your first focus</h2>
+      <p>${esc(FOCUS)}: six weeks, one production topic per week, 25 minutes a day.</p>
+      <label>First Monday <input type="date" id="startInput" value="${mondayOf(today())}"></label>
+      <button class="primary" data-act="start">Start the focus</button>`;
+    return;
+  }
+  let target = viewing;
+  if (!target && p.week >= 0 && p.week < 6 && p.day <= 4) target = { w: p.week, s: p.day };
+  const missed = missedSteps(p).filter(m => !target || m.w !== target.w || m.s !== target.s);
+  const catchUp = missed.length ? `<p class="small" style="margin-top:.8rem">Still open this week: ${missed.map(m =>
+    `<button class="link" data-act="view" data-w="${m.w}" data-s="${m.s}">${DAYS[m.s]} · ${STEPS[m.s]}</button>`).join(', ')}</p>` : '';
+
+  if (!target) {
+    let msg;
+    if (p.week < 0) msg = `<h2>Starts ${esc(nice(S.start))}</h2><p>Until then: set up your morning plan habit, and have a look at your app’s repo so Monday’s drawing has something to work from.</p>`;
+    else if (p.week >= 6) msg = `<h2>Six weeks done</h2><p>Checkpoint: rate yourself again under Where you stand, read back your reflections, and choose your next focus.</p>`;
+    else msg = `<h2>Weekend</h2><p>Off. Or catch up on a step you missed.</p>`;
+    el.innerHTML = `<div class="eyebrow">Focus step</div>${msg}${catchUp}`;
+    return;
+  }
+  const { w, s } = target;
+  const info = stepInfo(w, s);
+  const done = stepDone(w, s);
+  const isToday = p.week === w && p.day === s;
+  el.innerHTML = `
+    <div class="eyebrow">Week ${w + 1} · ${DAYS[s]} · ${STEPS[s]}${isToday ? '' : ` · ${esc(nice(stepDate(w, s)))}`}</div>
+    <h3>${esc(WEEKS[w].title)}</h3>
+    <div class="fde">FDE skill: ${esc(WEEKS[w].fde)}</div>
+    <p>${esc(info.text)}</p>
+    <p class="hint">${esc(info.hint)}</p>
+    ${info.prompt ? `<div class="row" style="margin-bottom:.6rem"><button data-act="copy" data-w="${w}" data-s="${s}">Copy prompt for Claude</button></div>
+      <details style="margin-bottom:.8rem"><summary class="small">Show prompt</summary><pre>${esc(info.prompt)}</pre></details>` : ''}
+    ${done
+      ? `<div class="done-box"><strong>Done</strong> <span class="small muted">${esc(nice(done.at))}</span>${done.note ? `<p style="margin:.3rem 0 0">${esc(done.note)}</p>` : ''}
+         <button class="link small" data-act="undo" data-w="${w}" data-s="${s}">Undo</button></div>`
+      : `<label>One line on how it went (optional)<input type="text" id="stepNote"></label>
+         <button class="primary" data-act="done" data-w="${w}" data-s="${s}">Mark done</button>`}
+    ${viewing ? ` <button class="link small" data-act="back">Back to today</button>` : ''}
+    ${catchUp}`;
+}
+
+/* ---------- progress grid ---------- */
+function renderProgress() {
+  const el = $('#progress');
+  if (!S.start) { el.innerHTML = '<p class="muted">Starts once you begin your first focus.</p>'; return; }
+  const p = position();
+  const t = today();
+  let done = 0;
+  const rows = WEEKS.map((W, w) => `<tr><td class="wk">${w + 1} <span>${esc(W.title)}</span></td>${STEPS.map((name, s) => {
+    const k = stepDate(w, s);
+    const d = stepDone(w, s);
+    if (d) done++;
+    const cls = d ? 'is-done' : (p.week === w && p.day === s) ? 'is-today' : k < t ? 'is-missed' : '';
+    const label = `Week ${w + 1}, ${DAYS[s]}: ${name}${d ? ', done' : cls === 'is-missed' ? ', not done' : ''}`;
+    return `<td class="cell ${cls}"><button data-act="view" data-w="${w}" data-s="${s}" title="${esc(label)}" aria-label="${esc(label)}">${d ? '✓' : name[0]}</button></td>`;
+  }).join('')}</tr>`).join('');
+  el.innerHTML = `<p><strong>${done} of 30</strong> steps done.</p>
+    <div style="overflow-x:auto"><table class="progress"><thead><tr><th>Week</th>${STEPS.map((n, s) => `<th>${DAYS[s]}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="legend"><span>D design · I interview · B build · C compare</span><span>✓ done</span><span>dashed: missed</span><span>Click a step to open it</span></div>`;
+}
+
+/* ---------- recall ---------- */
+const INTERVALS = [1, 2, 4, 8, 16, 32, 64];
+function renderRecall() {
+  const el = $('#recall');
+  const t = today();
+  const due = S.cards.filter(c => c.due <= t).sort((a, b) => a.due.localeCompare(b.due));
+  const card = due[0];
+  let body;
+  if (!S.cards.length) body = '<p class="muted">No questions yet. Fridays you’ll add 3–5 from what you learned; you can add one any time below.</p>';
+  else if (!card) {
+    const next = S.cards.map(c => c.due).sort()[0];
+    body = `<p>Nothing due. Next question on ${esc(nice(next))}.</p>`;
+  } else {
+    body = `<p class="small muted">${due.length} due</p><div class="qa">${esc(card.q)}</div>
+      ${revealed
+        ? `<div class="answer">${esc(card.a) || '<span class="muted">No answer written.</span>'}</div>
+           <div class="row"><button data-act="rate" data-r="forgot" data-id="${card.id}">Didn’t know</button>
+           <button data-act="rate" data-r="shaky" data-id="${card.id}">Shaky</button>
+           <button class="primary" data-act="rate" data-r="knew" data-id="${card.id}">Knew it</button></div>`
+        : `<p class="small muted">Answer it in your head (or out loud) first.</p><button class="primary" data-act="reveal">Show answer</button>`}`;
+  }
+  el.innerHTML = `<div class="eyebrow">Recall</div><h2>From memory</h2>${body}
+    <details style="margin-top:1rem"><summary class="small">Add a question</summary>
+      <div style="margin-top:.6rem"><label>Question<textarea id="newQ" rows="2"></textarea></label>
+      <label>Answer<textarea id="newA" rows="2"></textarea></label>
+      <button data-act="addCard">Add</button> <span class="small muted">${S.cards.length} in total</span></div>
+    </details>`;
+}
+
+/* ---------- think first ---------- */
+const VERDICTS = { track: 'I was on track', partly: 'Partly', agent: 'The agent saw something I missed', me: 'I saw something the agent missed' };
+function renderThinkFirst() {
+  const ws = mondayOf(today());
+  const thisWeek = S.log.filter(e => e.date >= ws).length;
+  const items = [...S.log].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8);
+  $('#thinkfirst').innerHTML = `
+    <div class="row" style="gap:1.5rem;margin-bottom:.8rem">
+      <div><div class="stat">${thisWeek}</div><div class="small muted">this week</div></div>
+      <div><div class="stat">${S.log.length}</div><div class="small muted">in total</div></div>
+    </div>
+    <p class="small muted">Each time you designed something yourself before an agent did, and what comparing the two showed.</p>
+    <details><summary>Log one</summary><div style="margin-top:.6rem">
+      <label>The task<input type="text" id="lfTask"></label>
+      <label>My approach, before the agent<textarea id="lfMine" rows="2"></textarea></label>
+      <label>What the comparison showed<textarea id="lfDiff" rows="2"></textarea></label>
+      <label>Verdict<select id="lfVerdict">${Object.entries(VERDICTS).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('')}</select></label>
+      <button class="primary" data-act="addLog">Save</button></div></details>
+    <ul class="log">${items.map(e => `<li><div class="row" style="justify-content:space-between"><strong>${esc(e.task)}</strong><span class="small muted">${esc(nice(e.date))}</span></div>
+      <div class="tag">${esc(VERDICTS[e.verdict] || '')}</div>
+      ${e.mine ? `<div><span class="muted">Mine:</span> ${esc(e.mine)}</div>` : ''}${e.diff ? `<div><span class="muted">Learned:</span> ${esc(e.diff)}</div>` : ''}
+      <button class="link small" data-act="delLog" data-id="${e.id}">Delete</button></li>`).join('')}</ul>`;
+}
+
+/* ---------- where you stand ---------- */
+function renderSkills() {
+  const opt = v => ['', 1, 2, 3, 4, 5].map(n => `<option value="${n}" ${String(v ?? '') === String(n) ? 'selected' : ''}>${n || '–'}</option>`).join('');
+  $('#skills').innerHTML = `<p class="small muted">Rate 1–5. Set the baseline from your week 1 interview; update “now” at each checkpoint.</p>
+    <div class="skill small muted"><span></span><span>Baseline</span><span>Now</span></div>
+    <div class="skills">${SKILLS.map((name, i) => {
+      const r = S.skills[name] || {};
+      return `<div class="skill"><span>${esc(name)}</span>
+        <select data-skill="${i}" data-which="base" aria-label="${esc(name)} baseline">${opt(r.base)}</select>
+        <select data-skill="${i}" data-which="now" aria-label="${esc(name)} now">${opt(r.now)}</select>
+        <div class="bars"><div class="bar"><i style="width:${(r.base || 0) * 20}%"></i></div><div class="bar now"><i style="width:${(r.now || 0) * 20}%"></i></div></div></div>`;
+    }).join('')}</div>
+    <div class="legend"><span>grey: baseline</span><span>orange: now</span></div>`;
+}
+
+/* ---------- weekly reflection ---------- */
+const REFL = [['designed', 'What did I design myself this week?'], ['learned', 'What did I learn?'], ['change', 'What will I do differently next week?']];
+function renderReflection() {
+  const ws = mondayOf(today());
+  const cur = S.reflections[ws] || {};
+  const past = Object.keys(S.reflections).filter(k => k !== ws && REFL.some(([f]) => S.reflections[k][f])).sort().reverse();
+  $('#reflection').innerHTML = `<div class="eyebrow">Week of ${esc(nice(ws))}</div>
+    <div class="grid" style="margin:0">${REFL.map(([f, q]) => `<label>${esc(q)}<textarea data-refl="${f}" rows="3">${esc(cur[f] || '')}</textarea></label>`).join('')}</div>
+    ${past.length ? `<details><summary>Earlier weeks (${past.length})</summary>${past.map(k => `<div style="margin-top:.8rem"><strong>Week of ${esc(nice(k))}</strong>
+      ${REFL.map(([f, q]) => S.reflections[k][f] ? `<p class="small"><span class="muted">${esc(q)}</span><br>${esc(S.reflections[k][f])}</p>` : '').join('')}</div>`).join('')}</details>` : ''}`;
+}
+
+function render() { renderHeader(); renderPlan(); renderFocus(); renderProgress(); renderRecall(); renderThinkFirst(); renderSkills(); renderReflection(); }
+
+/* ---------- events ---------- */
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  const { act } = b.dataset;
+  const w = Number(b.dataset.w), s = Number(b.dataset.s);
+  if (act === 'start') {
+    const v = $('#startInput').value;
+    if (!v) return;
+    S.start = mondayOf(v); save(); render();
+  } else if (act === 'view') {
+    viewing = { w, s }; renderFocus(); $('#focus').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } else if (act === 'back') {
+    viewing = null; renderFocus();
+  } else if (act === 'copy') {
+    try { await navigator.clipboard.writeText(stepInfo(w, s).prompt); toast('Prompt copied. Fill in the [brackets].'); }
+    catch { toast('Copy failed. Open “Show prompt” and copy it from there.'); }
+  } else if (act === 'done') {
+    S.steps[`${w}-${s}`] = { at: today(), note: ($('#stepNote')?.value || '').trim() };
+    save(); renderFocus(); renderProgress(); toast('Step done.');
+  } else if (act === 'undo') {
+    delete S.steps[`${w}-${s}`]; save(); renderFocus(); renderProgress();
+  } else if (act === 'reveal') {
+    revealed = true; renderRecall();
+  } else if (act === 'rate') {
+    const c = S.cards.find(x => x.id === b.dataset.id);
+    if (!c) return;
+    const r = b.dataset.r;
+    if (r === 'knew') { c.box = Math.min(c.box + 1, INTERVALS.length - 1); c.due = addDays(today(), INTERVALS[c.box]); }
+    else if (r === 'shaky') c.due = addDays(today(), 1);
+    else { c.box = 0; c.due = addDays(today(), 1); }
+    revealed = false; save(); renderRecall();
+  } else if (act === 'addCard') {
+    const q = $('#newQ').value.trim();
+    if (!q) return toast('Write a question first.');
+    S.cards.push({ id: uid(), q, a: $('#newA').value.trim(), box: 0, due: addDays(today(), 1) });
+    save(); renderRecall(); toast('Added. First due tomorrow.');
+  } else if (act === 'addLog') {
+    const task = $('#lfTask').value.trim();
+    if (!task) return toast('Name the task first.');
+    S.log.push({ id: uid(), date: today(), task, mine: $('#lfMine').value.trim(), diff: $('#lfDiff').value.trim(), verdict: $('#lfVerdict').value });
+    save(); renderThinkFirst(); toast('Logged.');
+  } else if (act === 'delLog') {
+    if (!confirm('Delete this entry?')) return;
+    S.log = S.log.filter(x => x.id !== b.dataset.id); save(); renderThinkFirst();
+  } else if (act === 'export') {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' }));
+    const a = document.createElement('a'); a.href = url; a.download = `momentum-${today()}.json`; a.click(); URL.revokeObjectURL(url);
+  } else if (act === 'import') {
+    $('#importFile').click();
+  }
+});
+
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.plan !== undefined && t.dataset.field !== 'done') setPlan(Number(t.dataset.plan), t.dataset.field, t.value);
+  else if (t.dataset.refl) {
+    const ws = mondayOf(today());
+    S.reflections[ws] = { ...(S.reflections[ws] || {}), [t.dataset.refl]: t.value }; save();
+  }
+});
+
+document.addEventListener('change', async e => {
+  const t = e.target;
+  if (t.dataset.plan !== undefined && t.dataset.field === 'done') { setPlan(Number(t.dataset.plan), 'done', t.checked); renderPlan(); }
+  else if (t.dataset.skill !== undefined) {
+    const name = SKILLS[Number(t.dataset.skill)];
+    S.skills[name] = { ...(S.skills[name] || {}), [t.dataset.which]: t.value ? Number(t.value) : null }; save(); renderSkills();
+  } else if (t.id === 'startDate') {
+    if (!t.value) return;
+    if (S.start && !confirm('Move the start of this focus? Steps you marked done stay attached to their week and day.')) { t.value = S.start; return; }
+    S.start = mondayOf(t.value); viewing = null; save(); render();
+  } else if (t.id === 'importFile') {
+    const f = t.files[0]; t.value = '';
+    if (!f) return;
+    try {
+      const data = JSON.parse(await f.text());
+      if (data.v !== 1 || typeof data.steps !== 'object') throw new Error();
+      if (!confirm('Replace everything here with this backup?')) return;
+      S = { ...fresh(), ...data }; save(); viewing = null; render(); toast('Backup restored.');
+    } catch { toast('That file is not a Momentum backup.'); }
+  }
+});
+
+// Roll over to the new day if the tab stays open overnight.
+let day = today();
+setInterval(() => { if (today() !== day) { day = today(); viewing = null; revealed = false; render(); } }, 60000);
+
+render();
+</script>
+</body>
+</html>
